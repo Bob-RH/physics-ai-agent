@@ -35,7 +35,7 @@ def repl():
             return
         if op in ("h", "help"):
             print("Commands:")
-            print("  solve <physics problem>     — solve a physics problem")
+            print("  solve <physics problem or id> — solve a physics problem or by id")
             print("  calc <math expression>       — calculate math (e.g., integrate x^2, differentiate x^3)")
             print("  search <query>               — search sample problems")
             print("  show <id>                    — show problem from local data by id")
@@ -44,9 +44,27 @@ def repl():
             continue
         if op == "solve":
             if not arg:
-                print("Provide a physics problem")
+                print("Provide a physics problem or problem id")
                 continue
-            solution = engine.solve_physics_problem(arg)
+            # Check if arg is a number (id)
+            try:
+                pid = int(arg.strip())
+                # Load problem by id
+                data_file = Path(__file__).resolve().parents[1] / "data" / "physics_problems.json"
+                data = json.loads(data_file.read_text(encoding="utf-8"))
+                found = None
+                for p in data:
+                    if p.get("id") == pid:
+                        found = p
+                        break
+                if not found:
+                    print("Problem not found")
+                    continue
+                problem_text = found.get("problem")
+            except ValueError:
+                # Not a number, treat as problem text
+                problem_text = arg
+            solution = engine.solve_physics_problem(problem_text)
             print(f"Solution: {solution}")
             continue
         if op == "calc":

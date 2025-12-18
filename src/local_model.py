@@ -31,10 +31,19 @@ def search_problems_local(query: str, top_k: int = 5) -> List[Dict[str, Any]]:
 
 
 def solve_physics_local(problem: str) -> str:
-    # Basic heuristics for common physics problems
+    # Enhanced heuristics for common physics problems with calculation
     problem = problem.lower()
-    if "force" in problem and "mass" in problem and "acceleration" in problem:
-        # Assume F = m*a
+    import re
+    numbers = re.findall(r'\d+\.?\d*', problem)
+    if "force" in problem and "mass" in problem and ("acceleration" in problem or "accelerate" in problem) and len(numbers) >= 2:
+        try:
+            m = float(numbers[0])
+            a = float(numbers[1])
+            f = m * a
+            return f"F = m * a = {m} * {a} = {f} N"
+        except:
+            pass
+    if "force" in problem and "mass" in problem and ("acceleration" in problem or "accelerate" in problem):
         return "F = m * a (Newton's second law)"
     elif "energy" in problem:
         return "E = m * c^2 or kinetic energy = 1/2 m v^2"
@@ -59,7 +68,8 @@ def calculate_math_local(expression: str) -> str:
             # Placeholder for matrix operations
             result = "Matrix operations supported via SymPy"
         else:
-            result = expr
+            # For simple expressions, evaluate numerically
+            result = expr.evalf()
         return str(result)
     except Exception as e:
         return f"Error in calculation: {str(e)}"
